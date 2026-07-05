@@ -1,0 +1,59 @@
+@model IEnumerable<nortwind.Models.Product>
+
+@{
+    ViewData["Title"] = "Catálogo de Productos";
+}
+
+<h1>Catálogo de Productos</h1>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="input-group">
+        <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="Buscar por nombre..." />
+        <select name="sortOrder" class="form-select" style="max-width: 250px;">
+            <option value="name" selected="@(ViewData["CurrentSort"]?.ToString() == "name")">Nombre (A-Z)</option>
+            <option value="name_desc" selected="@(ViewData["CurrentSort"]?.ToString() == "name_desc")">Nombre (Z-A)</option>
+            <option value="price" selected="@(ViewData["CurrentSort"]?.ToString() == "price")">Precio (Menor a Mayor)</option>
+            <option value="price_desc" selected="@(ViewData["CurrentSort"]?.ToString() == "price_desc")">Precio (Mayor a Menor)</option>
+        </select>
+        <button class="btn btn-outline-secondary" type="submit">Filtrar</button>
+    </div>
+</form>
+
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">@item.ProductName</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">@item.Category?.CategoryName</h6>
+                    <p class="card-text">
+                        <strong>Precio: </strong> $@item.UnitPrice <br/>
+                        <strong>Stock: </strong> @item.UnitsInStock unidades <br/>
+                    </p>
+                    <form asp-action="AddToCart" method="post">
+                        <input type="hidden" name="productId" value="@item.ProductId" />
+                        <div class="input-group">
+                            <input type="number" name="quantity" class="form-control" value="1" min="1" max="@item.UnitsInStock" required />
+                            <button type="submit" class="btn btn-primary">Agregar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>

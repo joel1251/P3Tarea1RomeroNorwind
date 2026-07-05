@@ -1,0 +1,45 @@
+@model IEnumerable<nortwind.Models.Order>
+
+@{
+    ViewData["Title"] = "Mis Compras";
+}
+
+<h1>Mis Compras</h1>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (!Model.Any())
+{
+    <p>No tienes órdenes registradas.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>N° Orden</th>
+                <th>Fecha</th>
+                <th>Requerida</th>
+                <th>Dirección</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Model)
+            {
+                <tr>
+                    <td>@order.OrderId</td>
+                    <td>@order.OrderDate?.ToString("dd/MM/yyyy")</td>
+                    <td>@order.RequiredDate?.ToString("dd/MM/yyyy")</td>
+                    <td>@order.ShipAddress, @order.ShipCity</td>
+                    <td>
+                        <a asp-action="OrderDetail" asp-route-id="@order.OrderId" class="btn btn-sm btn-info">Ver Detalle</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

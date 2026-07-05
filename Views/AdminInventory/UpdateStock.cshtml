@@ -1,0 +1,54 @@
+@model nortwind.Models.Product
+
+@{
+    ViewData["Title"] = "Actualizar Stock";
+}
+
+<h1>Actualizar Stock</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">@Model.ProductName</h5>
+                <h6 class="card-subtitle mb-2 text-muted">ID: @Model.ProductId</h6>
+                <p class="card-text">
+                    <strong>Stock Actual:</strong> <span class="fs-4 text-primary">@Model.UnitsInStock</span> unidades
+                </p>
+                <p>
+                    <strong>Nivel de Reorden:</strong> @Model.ReorderLevel <br/>
+                    <strong>Estado:</strong> @(Model.Discontinued != 0 ? "Descontinuado" : "Activo")
+                </p>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+
+        <form asp-action="UpdateStock" method="post">
+            <input type="hidden" name="id" value="@Model.ProductId" />
+            <div class="form-group mb-3">
+                <label class="control-label">Operación:</label>
+                <select name="operation" class="form-select" required>
+                    <option value="increase">Incrementar (+)</option>
+                    <option value="decrease">Reducir (-)</option>
+                </select>
+            </div>
+            <div class="form-group mb-3">
+                <label class="control-label">Cantidad a modificar:</label>
+                <input type="number" name="amount" class="form-control" min="1" required />
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">Aplicar Cambios</button>
+                <a asp-action="Index" class="btn btn-secondary">Volver al Inventario</a>
+            </div>
+        </form>
+    </div>
+</div>

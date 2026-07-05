@@ -1,0 +1,29 @@
+@model nortwind.Models.CartViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<h1>Confirmar Compra</h1>
+
+<div class="card mb-4">
+    <div class="card-header">Resumen de tu pedido</div>
+    <ul class="list-group list-group-flush">
+        @foreach (var item in Model.Items)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                @item.ProductName (x @item.Quantity)
+                <span>$@item.Subtotal</span>
+            </li>
+        }
+        <li class="list-group-item d-flex justify-content-between align-items-center bg-light">
+            <strong>Total a Pagar</strong>
+            <strong>$@Model.Total</strong>
+        </li>
+    </ul>
+</div>
+
+<form asp-action="CheckoutConfirm" method="post">
+    <button type="submit" class="btn btn-lg btn-success w-100">Confirmar y Pagar</button>
+</form>
+<a asp-action="Cart" class="btn btn-link mt-2">Volver al carrito</a>

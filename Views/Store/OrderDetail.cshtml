@@ -1,0 +1,51 @@
+@model nortwind.Models.Order
+
+@{
+    ViewData["Title"] = "Detalle de Orden";
+}
+
+<h1>Detalle de la Orden #@Model.OrderId</h1>
+
+<div>
+    <h4>Información de Envío</h4>
+    <p><strong>Fecha:</strong> @Model.OrderDate?.ToString("dd/MM/yyyy")</p>
+    <p><strong>Destinatario:</strong> @Model.ShipName</p>
+    <p><strong>Dirección:</strong> @Model.ShipAddress, @Model.ShipCity, @Model.ShipCountry</p>
+</div>
+
+<table class="table mt-4">
+    <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Precio Unitario</th>
+            <th>Cantidad</th>
+            <th>Descuento</th>
+            <th>Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{
+            float total = 0;
+        }
+        @foreach (var detail in Model.OrderDetails)
+        {
+            var subtotal = detail.UnitPrice * detail.Quantity * (1 - detail.Discount);
+            total += subtotal;
+            <tr>
+                <td>@detail.Product.ProductName</td>
+                <td>$@detail.UnitPrice</td>
+                <td>@detail.Quantity</td>
+                <td>@(detail.Discount * 100)%</td>
+                <td>$@subtotal</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="4" class="text-end"><strong>Total General:</strong></td>
+            <td><strong>$@total</strong></td>
+        </tr>
+    </tfoot>
+</table>
+
+<a asp-action="MyOrders" class="btn btn-secondary mt-3">Volver a mis órdenes</a>

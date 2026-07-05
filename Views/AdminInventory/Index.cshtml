@@ -1,0 +1,51 @@
+@model IEnumerable<nortwind.Models.Product>
+
+@{
+    ViewData["Title"] = "Panel de Inventario";
+}
+
+<h1>Inventario de Productos</h1>
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-outline-primary">Todos</a>
+    <a asp-action="LowStock" class="btn btn-outline-warning">Bajo Stock</a>
+    <a asp-action="OutOfStock" class="btn btn-outline-danger">Sin Existencias</a>
+    <a asp-action="Discontinued" class="btn btn-outline-secondary">Descontinuados</a>
+</div>
+
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre del Producto</th>
+            <th>Categoría</th>
+            <th>Stock Actual</th>
+            <th>Nivel Reorden</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            var rowClass = "";
+            if (item.Discontinued != 0) { rowClass = "table-secondary"; }
+            else if (item.UnitsInStock == 0) { rowClass = "table-danger"; }
+            else if (item.UnitsInStock <= (item.ReorderLevel ?? 10)) { rowClass = "table-warning"; }
+
+            <tr class="@rowClass">
+                <td>@item.ProductId</td>
+                <td>@item.ProductName</td>
+                <td>@item.Category?.CategoryName</td>
+                <td><strong>@item.UnitsInStock</strong></td>
+                <td>@item.ReorderLevel</td>
+                <td>
+                    @(item.Discontinued != 0 ? "Descontinuado" : (item.UnitsInStock == 0 ? "Sin Stock" : "Activo"))
+                </td>
+                <td>
+                    <a asp-action="UpdateStock" asp-route-id="@item.ProductId" class="btn btn-sm btn-primary">Modificar Stock</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

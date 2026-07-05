@@ -1,0 +1,69 @@
+@model nortwind.Models.CartViewModel
+
+@{
+    ViewData["Title"] = "Mi Carrito";
+}
+
+<h1>Mi Carrito</h1>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+@if (Model.Items.Count == 0)
+{
+    <p>Tu carrito está vacío.</p>
+    <a asp-action="Index" class="btn btn-primary">Ir a la tienda</a>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Precio Unitario</th>
+                <th>Cantidad</th>
+                <th>Subtotal</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.ProductName</td>
+                    <td>$@item.UnitPrice</td>
+                    <td>
+                        <form asp-action="UpdateCart" method="post" style="display:inline-block;">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <input type="number" name="quantity" value="@item.Quantity" min="1" class="form-control" style="width: 80px; display: inline;" required />
+                            <button type="submit" class="btn btn-sm btn-secondary">Actualizar</button>
+                        </form>
+                    </td>
+                    <td>$@item.Subtotal</td>
+                    <td>
+                        <form asp-action="RemoveFromCart" method="post" style="display:inline;">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                <td><strong>$@Model.Total</strong></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="d-flex justify-content-between">
+        <form asp-action="ClearCart" method="post">
+            <button type="submit" class="btn btn-outline-danger">Vaciar Carrito</button>
+        </form>
+        <a asp-action="Checkout" class="btn btn-success">Proceder al Pago</a>
+    </div>
+}
